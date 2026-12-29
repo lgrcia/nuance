@@ -136,7 +136,7 @@ class Star:
         float
             planet's radius in Earth radius
         """
-        depth = self.delta2depth(delta)
+        depth = self.amplitude / delta
         return np.sqrt(depth) * self.radius / R_EARTH
 
     def min_radius(self, period: float, SNR: float, N: int, sigma: float) -> float:
