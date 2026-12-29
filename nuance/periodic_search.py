@@ -75,7 +75,7 @@ def _fold_ll(epochs, lls, z, vz):
         Z = vZ * np.sum(zs / vzs, 0)
         P1 = np.sum(lls, 0)
         P2 = 0.5 * np.sum(
-            np.log(vzs) - np.log(vzs + vZ) + (zs - Z) ** 2 / (vzs + vZ), 0
+            np.log(vzs + vZ) - np.log(vzs) + (zs - Z) ** 2 / (vzs + vZ), 0
         )
 
         return P1 - P2
