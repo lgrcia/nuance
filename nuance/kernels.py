@@ -4,16 +4,24 @@ from tinygp import GaussianProcess, kernels
 
 def Rotation(sigma, period, Q0, dQ, f):
     """
-    A kernel for a rotating star with a single mode of oscillation.
+    A kernel for a rotating star: two SHO modes at ``period`` and ``period / 2``.
+
+    Same model as ``celerite2.terms.RotationTerm``, written for tinygp. celerite2
+    parameterizes each SHO term by its power ``S0`` (variance ``S0 * w0 * Q``),
+    while ``tinygp.kernels.quasisep.SHO`` takes the standard deviation ``sigma``
+    (variance ``sigma**2``). The total variance is ``sigma**2``, of which
+    ``1 / (1 + f)`` is in the primary mode and ``f / (1 + f)`` in the secondary.
     """
     Q1 = 1 / 2 + Q0 + dQ
     w1 = (4 * jnp.pi * Q1) / (period * jnp.sqrt(4 * Q1**2 - 1))
-    s1 = sigma**2 / ((1 + f) * w1 * Q1)
+    sigma1 = sigma / jnp.sqrt(1 + f)
 
     Q2 = 1 / 2 + Q0
-    w2 = (8 * jnp.pi * Q1) / (period * jnp.sqrt(4 * Q1**2 - 1))
-    s2 = f * sigma**2 / ((1 + f) * w2 * Q2)
-    kernel = kernels.quasisep.SHO(w1, Q1, s1) + kernels.quasisep.SHO(w2, Q2, s2)
+    w2 = (8 * jnp.pi * Q2) / (period * jnp.sqrt(4 * Q2**2 - 1))
+    sigma2 = sigma * jnp.sqrt(f / (1 + f))
+    kernel = kernels.quasisep.SHO(w1, Q1, sigma1) + kernels.quasisep.SHO(
+        w2, Q2, sigma2
+    )
     return kernel
 
 
