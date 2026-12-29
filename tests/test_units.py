@@ -27,3 +27,10 @@ def test_depth():
     expected = ((radius / R) ** 2).decompose().value
     computed = star.transit_depth(radius.value)
     np.testing.assert_allclose(expected, computed)
+
+
+def test_radius_delta_roundtrip():
+    star = Star(R.value, M.value, 1e-2, 0)
+    radius = 2.0
+    delta = star.radius2delta(radius)
+    np.testing.assert_allclose(star.delta2radius(delta), radius)
