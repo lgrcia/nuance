@@ -199,7 +199,7 @@ def transit(time, epoch, duration, period=None, c=12):
     return -0.5 * jnp.tanh(c * (_t + 1 / 2)) + 0.5 * jnp.tanh(c * (_t - 1 / 2))
 
 
-def transit_box(time, epoch, duration, period=1e15):
+def transit_box(time, epoch, duration, period=None):
     """Box-shaped transit model.
 
     Parameters
@@ -218,7 +218,11 @@ def transit_box(time, epoch, duration, period=1e15):
     np.ndarray
         array of transit model values
     """
-    return -((jnp.abs(time - epoch) % period) < duration / 2).astype(float)
+    if period is None:
+        period = 1e15
+    dt = time - epoch
+    phase = dt - period * jnp.round(dt / period)
+    return -(jnp.abs(phase) < duration / 2).astype(float)
 
 
 def transit_exocomet(time, epoch, duration, period=None, n=3):
